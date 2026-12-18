@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { ArrowRight, Check, ChevronLeft, ChevronRight, Eye, EyeOff, Gift, Menu, X } from "lucide-react";
+import { ArrowRight, Check, ChevronLeft, ChevronRight, Eye, EyeOff, Gift, Menu, Star, X } from "lucide-react";
 import { defaultPlans } from "../data/plans";
 import StepTracker from "./StepTracker";
 
@@ -14,6 +14,9 @@ const OFFER = {
   text: "Describe what the buyer gets",
   link: "https://your-offer-link",
 };
+
+// 2499 -> "Rs. 2,499.00"
+const inr = (n) => `Rs. ${n.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 const CSS = `
 @keyframes fadeUp { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
@@ -35,6 +38,7 @@ export default function PlanPage({ plans = defaultPlans, brand = "FitMom Club" }
   const plan = plans[index];
   const price = plan.prices?.[months];
   const mrp = plan.mrp?.[months];
+  const save = price && mrp && mrp > price ? Math.round((1 - price / mrp) * 100) : 0;
   const go = (n) => setIndex((i) => (i + n + plans.length) % plans.length);
   const swipeEnd = (e) => {
     const d = e.changedTouches[0].clientX - startX.current;
@@ -77,7 +81,7 @@ export default function PlanPage({ plans = defaultPlans, brand = "FitMom Club" }
           <div
             onTouchStart={(e) => (startX.current = e.touches[0].clientX)}
             onTouchEnd={swipeEnd}
-            className="relative aspect-[3/4] overflow-hidden rounded-3xl bg-slate-100 shadow-xl shadow-slate-200 md:aspect-[4/5]"
+            className="relative aspect-[3/4] overflow-hidden rounded-3xl bg-slate-100 shadow-xl shadow-slate-200 md:aspect-auto md:h-[calc(100dvh-7rem)] md:max-h-[760px]"
           >
             {plans.map((p, i) => (
               <picture key={p.name} aria-hidden={i !== index}
@@ -115,27 +119,41 @@ export default function PlanPage({ plans = defaultPlans, brand = "FitMom Club" }
           <div key={plan.name} className="fade-up">
             <p className="max-w-sm text-sm text-slate-500">{plan.group} for {plan.for.charAt(0).toLowerCase() + plan.for.slice(1)}</p>
             <h1 className="mt-1 font-display text-3xl font-extrabold leading-tight text-brand md:text-5xl">{plan.name}</h1>
+          </div>
+
+          {/* Rating + price */}
+          <div className="space-y-2 border-y border-slate-200 py-4">
+            <div key={`r-${plan.name}`} className="fade-up flex items-center gap-2">
+              <div className="flex gap-0.5 text-emerald-400" role="img" aria-label={`${plan.rating} out of 5 stars`}>
+                {[0, 1, 2, 3, 4].map((i) => (
+                  <Star key={i} size={22} strokeWidth={0} className={i < Math.round(plan.rating) ? "fill-current" : "fill-slate-200"} />
+                ))}
+              </div>
+              <span className="text-slate-700">{plan.rating} ({plan.reviews} reviews)</span>
+            </div>
+
             {price && (
-              <p className="mt-2 font-display text-3xl font-bold text-brand">
-                {price} {mrp && <s className="text-base text-slate-400">{mrp}</s>}
-              </p>
+              <div key={`p-${plan.name}-${months}`} className="fade-up flex flex-wrap items-center gap-3">
+                <span className="font-display text-3xl font-extrabold text-brand md:text-4xl">{inr(price)}</span>
+                {mrp && <s className="text-lg text-slate-400">{inr(mrp)}</s>}
+                {save > 0 && (
+                  <span className="rounded-full bg-red-100 px-4 py-2 text-xs font-extrabold uppercase tracking-wide text-red-600">
+                    Save {save}%
+                  </span>
+                )}
+              </div>
             )}
           </div>
 
-          <div className="flex items-center gap-4 border-y border-slate-200 py-4">
-            <p key={`n-${plan.name}`} className="fade-up font-display text-5xl font-extrabold text-brand">{plan.stat[0]}</p>
-            <p key={`t-${plan.name}`} className="fade-up font-bold text-slate-700">{plan.stat[1]}</p>
-          </div>
-
           <fieldset>
-            <legend className="mb-2 font-display text-lg font-bold text-brand">Choose duration</legend>
+            <legend className="mb-2 font-display text-lg font-bold text-brand ">Choose duration</legend>
             <div className="grid grid-cols-3 gap-3">
               {DURATIONS.map((d) => (
                 <button key={d} onClick={() => setMonths(d)} aria-pressed={months === d}
                   className={`rounded-2xl border-2 bg-white py-4 active:scale-95 ${smooth} ${months === d ? "border-brand" : "border-slate-200 hover:border-slate-400"}`}>
                   <span className="block font-display text-3xl font-extrabold text-brand">{d}</span>
                   <span className="text-xs">months</span>
-                  {plan.prices?.[d] && <span className="mt-1 block text-sm font-bold text-brand">{plan.prices[d]}</span>}
+                  {plan.prices?.[d] && <span className="mt-1 block text-sm font-bold text-brand">{inr(plan.prices[d])}</span>}
                 </button>
               ))}
             </div>
@@ -157,7 +175,7 @@ export default function PlanPage({ plans = defaultPlans, brand = "FitMom Club" }
             <ArrowRight className={`shrink-0 text-red-600 group-hover:translate-x-1 ${smooth}`} />
           </a>
 
-         <StepTracker steps={STEPS} />
+          <StepTracker steps={STEPS} />
 
           <div id="included" key={`list-${plan.name}`} className="fade-up scroll-mt-24 rounded-2xl p-5 ring-1 ring-slate-200">
             <h2 className="font-display text-xl font-bold text-brand">What’s included</h2>

@@ -13,6 +13,8 @@ import elitemob from "../assets/mobile/elite.png";
 const CALLS = "Input call + induction call + 3 review calls with nutrition experts (1st month)";
 const FIT = "Induction call + post-plan call + 2 review calls with fitness experts (1st month)";
 
+// Prices are plain numbers (INR). The "Save %" badge is calculated from prices vs mrp.
+// Replace the placeholder rating, reviews, prices and mrp with your real numbers.
 export const defaultPlans = [
   {
     icon: "Heart",
@@ -23,7 +25,10 @@ export const defaultPlans = [
     tag: "Blossom",
     bg: "#ff9d1a",
     for: "Expecting mothers",
-    stat: ["36+", "live group prenatal workout sessions"],
+    rating: 4.8,
+    reviews: 35,
+    prices: { "6": 2499, "9": 3499, "12": 4499 },
+    mrp: { "6": 4199, "9": 5899, "12": 7499 },
     features: [
       CALLS,
       FIT,
@@ -44,7 +49,10 @@ export const defaultPlans = [
     tag: "Queen",
     bg: "#f2d64b",
     for: "New mothers, incl. diastasis recti",
-    stat: ["41+", "live group postnatal & DR workout sessions"],
+    rating: 4.8,
+    reviews: 28,
+    prices: { "6": 2499, "9": 3499, "12": 4499 },
+    mrp: { "6": 4199, "9": 5899, "12": 7499 },
     features: [
       CALLS,
       FIT,
@@ -66,7 +74,10 @@ export const defaultPlans = [
     tag: "Pro",
     bg: "#fde98a",
     for: "Healthy adults",
-    stat: ["23+", "live group workout sessions"],
+    rating: 4.7,
+    reviews: 41,
+    prices: { "6": 1999, "9": 2799, "12": 3599 },
+    mrp: { "6": 3499, "9": 4899, "12": 6299 },
     features: [
       CALLS,
       "Customised diet plan with periodic revisions",
@@ -86,7 +97,10 @@ export const defaultPlans = [
     tag: "Elite",
     bg: "#d9c7b0",
     for: "Managing a medical condition",
-    stat: ["41+", "live group workout sessions"],
+    rating: 4.9,
+    reviews: 22,
+    prices: { "6": 2999, "9": 4199, "12": 5399 },
+    mrp: { "6": 4999, "9": 6999, "12": 8999 },
     features: [
       CALLS,
       FIT,
@@ -108,7 +122,10 @@ export const defaultPlans = [
     bg: "#14110d",
     dark: true,
     for: "Building strength & shape",
-    stat: ["1:1", "video consultations with your coach"],
+    rating: 4.8,
+    reviews: 19,
+    prices: { "6": 3499, "9": 4899, "12": 6299 },
+    mrp: { "6": 5999, "9": 8399, "12": 10799 },
     features: [
       "Smart nutrition guidance",
       "Exclusive 1:1 video consultations",
