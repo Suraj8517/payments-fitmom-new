@@ -1,18 +1,19 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Check, ChevronLeft, ChevronRight, Eye, EyeOff, Gift, Menu, Star, X } from "lucide-react";
 import { defaultPlans } from "../data/plans";
 import StepTracker from "./StepTracker";
 
+// Pixels of page scroll over which all features get revealed
+const SCROLL_RANGE = { mobile: 320, desktop: 480 };
 const DURATIONS = ["6", "9", "12"];
 const STEPS = ["Choose your plan", "Join the induction call", "Start your programme"];
 const NAV = [["Plans", "#plans"], ["What’s included", "#included"], ["How it works", "#steps"]];
 
-// Replace with your real offer
+// Replace with your real offer (display only, no link)
 const OFFER = {
   label: "Limited-time offer",
   title: "Your offer title",
   text: "Describe what the buyer gets",
-  link: "https://your-offer-link",
 };
 
 // 2499 -> "Rs. 2,499.00"
@@ -34,12 +35,26 @@ export default function PlanPage({ plans = defaultPlans, brand = "FitMom Club" }
   const [menu, setMenu] = useState(false);
   const [show, setShow] = useState(true);
   const startX = useRef(0);
+  const [progress, setProgress] = useState(0); // 0..1, driven by page scroll
+
+  // Features are revealed one by one while the visitor scrolls the page (mobile and desktop)
+  useEffect(() => {
+    const onScroll = () => {
+      const range = window.innerWidth >= 768 ? SCROLL_RANGE.desktop : SCROLL_RANGE.mobile;
+      setProgress(Math.min(1, Math.max(0, window.scrollY / range)));
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => { window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll); };
+  }, []);
 
   const plan = plans[index];
   const price = plan.prices?.[months];
   const mrp = plan.mrp?.[months];
   const save = price && mrp && mrp > price ? Math.round((1 - price / mrp) * 100) : 0;
   const go = (n) => setIndex((i) => (i + n + plans.length) % plans.length);
+  const count = Math.ceil(progress * plan.features.length);
   const swipeEnd = (e) => {
     const d = e.changedTouches[0].clientX - startX.current;
     if (Math.abs(d) > 50) go(d < 0 ? 1 : -1);
@@ -91,11 +106,12 @@ export default function PlanPage({ plans = defaultPlans, brand = "FitMom Club" }
               </picture>
             ))}
 
-            <div className={`absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-black via-black/70 to-transparent transition-all duration-500 ease-out ${show ? "visible opacity-100" : "invisible translate-y-6 opacity-0"}`}>
-              <ul key={plan.name} className="max-h-[75%] space-y-2 overflow-y-auto p-4 md:p-6">
+            {/* Same position on mobile and desktop. Revealed only while the visitor scrolls. Desktop also has a Hide/Show button. */}
+            <div className={`absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-black via-black/70 to-transparent transition-all duration-500 ease-out ${count === 0 ? "opacity-0" : show ? "visible opacity-100" : "invisible translate-y-6 opacity-0"}`}>
+              <ul key={plan.name} className="space-y-0.5 p-3 md:max-h-[75%] md:space-y-2 md:overflow-y-auto md:p-6">
                 {plan.features.map((f, i) => (
-                  <li key={f} style={{ animationDelay: `${i * 60}ms` }}
-                    className="fade-up flex gap-2 px-3 py-2 text-xs leading-snug text-white md:text-sm">
+                  <li key={f}
+                    className={`flex gap-2 px-2 py-1 text-xs leading-snug text-white md:px-3 md:py-2 md:text-sm transition-all duration-300 ${i < count ? "opacity-100" : "translate-y-2 opacity-0"}`}>
                     <Check className="h-4 w-4 shrink-0 text-brand-light" />
                     {f}
                   </li>
@@ -105,11 +121,7 @@ export default function PlanPage({ plans = defaultPlans, brand = "FitMom Club" }
 
             <div className="absolute inset-x-3 top-3 flex items-center justify-between">
               <button onClick={() => go(-1)} aria-label="Previous plan" className={glass}><ChevronLeft /></button>
-              <button onClick={() => setShow(!show)} aria-pressed={show}
-                className={`flex items-center gap-2 rounded-full bg-white/90 px-4 py-2 text-sm font-bold text-brand shadow active:scale-95 ${smooth}`}>
-                {show ? <EyeOff size={16} /> : <Eye size={16} />}
-                {show ? "Hide features" : "Show features"}
-              </button>
+              
               <button onClick={() => go(1)} aria-label="Next plan" className={glass}><ChevronRight /></button>
             </div>
           </div>
@@ -137,7 +149,7 @@ export default function PlanPage({ plans = defaultPlans, brand = "FitMom Club" }
                 <span className="font-display text-3xl font-extrabold text-brand md:text-4xl">{inr(price)}</span>
                 {mrp && <s className="text-lg text-slate-400">{inr(mrp)}</s>}
                 {save > 0 && (
-                  <span className="rounded-full bg-red-100 px-4 py-2 text-xs font-extrabold uppercase tracking-wide text-red-600">
+                  <span className="rounded-full bg-red-100 px-[22px] py-[11px] text-[17px] font-extrabold uppercase tracking-wide text-red-600">
                     Save {save}%
                   </span>
                 )}
@@ -163,7 +175,8 @@ export default function PlanPage({ plans = defaultPlans, brand = "FitMom Club" }
             Buy {months}-month plan <ArrowRight className={`group-hover:translate-x-1 ${smooth}`} />
           </a>
 
-          <a href={OFFER.link} className={`group flex items-center gap-4 rounded-2xl border-2 border-red-200 bg-gradient-to-r from-red-50 to-rose-100 p-3 hover:border-red-400 hover:shadow-lg hover:shadow-red-100 ${smooth}`}>
+          {/* Static offer: display only, no link or button */}
+          <div className="flex items-center gap-4 rounded-2xl border-2 border-red-200 bg-gradient-to-r from-red-50 to-rose-100 p-3">
             <span className="grid h-20 w-20 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-red-500 to-red-700 text-white">
               <Gift size={36} />
             </span>
@@ -172,8 +185,7 @@ export default function PlanPage({ plans = defaultPlans, brand = "FitMom Club" }
               <span className="mt-1 block font-display text-lg font-bold leading-tight text-red-900">{OFFER.title}</span>
               <span className="block text-sm text-red-600">{OFFER.text}</span>
             </span>
-            <ArrowRight className={`shrink-0 text-red-600 group-hover:translate-x-1 ${smooth}`} />
-          </a>
+          </div>
 
           <StepTracker steps={STEPS} />
 
