@@ -1,19 +1,19 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
-import PlanPage from "./components/PlanPage";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
 import "./index.css";
-import Hero from "./components/SecondSection";
-import Features from "./components/Features";
-import TeamSection from "./components/Experts";
-import Testimonials from "./components/Testimonials";
+import Home from "./Pages/Home";
+import ThankYou from "./Pages/Thankyou";
+import NotFound from "./Pages/NotFound";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
-    <PlanPage brand="FitMom Club" />
-    <Hero/>
-    <Features/>
-    <TeamSection/>
-    <Testimonials/>
-    
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/thank-you" element={<ThankYou />} />
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </BrowserRouter>
   </React.StrictMode>
 );
