@@ -109,7 +109,7 @@ export default function PlanPage({ plans = defaultPlans, brand = "FitMom Club" }
             {/* Same position on mobile and desktop. Revealed only while the visitor scrolls. Desktop also has a Hide/Show button. */}
             <div className={`absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-black via-black/70 to-transparent transition-all duration-500 ease-out ${count === 0 ? "opacity-0" : show ? "visible opacity-100" : "invisible translate-y-6 opacity-0"}`}>
               <ul key={plan.name} className="space-y-0.5 p-3 md:max-h-[75%] md:space-y-2 md:overflow-y-auto md:p-6">
-                {plan. shortFeatures.map((f, i) => (
+                {plan.ShortFeatures.map((f, i) => (
                   <li key={f}
                     className={`flex gap-2 px-2 py-1 text-xs leading-snug text-white md:px-3 md:py-2 md:text-sm transition-all duration-300 ${i < count ? "opacity-100" : "translate-y-2 opacity-0"}`}>
                     <Check className="h-4 w-4 shrink-0 text-brand-light" />
